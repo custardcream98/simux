@@ -134,9 +134,6 @@ async function bootDevice(udid: string) {
   await runSimctl(['boot', udid])
 }
 
-async function openSimulatorApp() {
-  await execa('open', ['-a', 'Simulator'])
-}
 
 async function createDevice(name: string, deviceTypeId: string, runtimeId: string): Promise<string> {
   const stdout = await runSimctl(['create', name, deviceTypeId, runtimeId])
@@ -278,10 +275,6 @@ async function handleBoot() {
   const target = await promptSelectDevice(devices, 'Select a device to boot')
   await bootDevice(target.udid)
   console.log(chalk.green(`Booted ${target.name}.`))
-  const { openSim } = await inquirer.prompt<{ openSim: boolean }>([
-    { type: 'confirm', name: 'openSim', message: 'Open Simulator app now?', default: true },
-  ])
-  if (openSim) await openSimulatorApp()
 }
 
 async function handleCreate() {
@@ -338,10 +331,6 @@ async function handleCreate() {
   if (bootNow) {
     await bootDevice(udid)
     console.log(chalk.green('Booted successfully.'))
-    const { openSim } = await inquirer.prompt<{ openSim: boolean }>([
-      { type: 'confirm', name: 'openSim', message: 'Open Simulator app now?', default: true },
-    ])
-    if (openSim) await openSimulatorApp()
   }
 }
 

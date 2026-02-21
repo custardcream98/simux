@@ -1,6 +1,6 @@
 {
   "name": "simux",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "A friendly simctl wrapper to list, create, boot, rename and delete iOS Simulators.",
   "main": "dist/cli.js",
   "scripts": {
