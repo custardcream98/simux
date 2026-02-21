@@ -198,22 +198,34 @@ async function promptAction(): Promise<'list' | 'create' | 'boot' | 'rename' | '
 async function promptSelectDevice(devices: Device[], message: string): Promise<Device> {
   const booted = devices.filter((d) => d.state === 'Booted')
   const others = devices.filter((d) => d.state !== 'Booted')
-  const choices: Array<{ name: string; value: string } | InstanceType<typeof inquirer.Separator>> = []
-  if (booted.length > 0) {
-    choices.push(new inquirer.Separator('―― Booted devices ――'))
-    for (const d of booted) choices.push({ name: formatDeviceLabel(d), value: d.udid })
-  }
-  if (others.length > 0) {
-    if (choices.length > 0) choices.push(new inquirer.Separator('―― Other devices ――'))
-    for (const d of others) choices.push({ name: formatDeviceLabel(d), value: d.udid })
-  }
+
   const { deviceUdid } = await inquirer.prompt<{ deviceUdid: string }>([
     {
-      type: 'list',
+      type: 'search',
       name: 'deviceUdid',
       message,
       pageSize: 20,
-      choices,
+      source(term: string | undefined) {
+        const results: Array<{ name: string; value: string } | InstanceType<typeof inquirer.Separator>> = []
+
+        const filteredBooted = term
+          ? booted.filter((d) => d.name.toLowerCase().includes(term.toLowerCase()))
+          : booted
+        const filteredOthers = term
+          ? others.filter((d) => d.name.toLowerCase().includes(term.toLowerCase()))
+          : others
+
+        if (filteredBooted.length > 0) {
+          results.push(new inquirer.Separator('―― Booted devices ――'))
+          for (const d of filteredBooted) results.push({ name: formatDeviceLabel(d), value: d.udid })
+        }
+        if (filteredOthers.length > 0) {
+          if (results.length > 0) results.push(new inquirer.Separator('―― Other devices ――'))
+          for (const d of filteredOthers) results.push({ name: formatDeviceLabel(d), value: d.udid })
+        }
+
+        return results
+      },
     },
   ])
   const device = devices.find((d) => d.udid === deviceUdid)!
